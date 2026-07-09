@@ -1,8 +1,6 @@
 # gdl2pdf
 Rate-limited gallery-dl wrapper that downloads image galleries and combines them into a single ordered PDF.
 
-# gdl2pdf
-
 A thin wrapper around [gallery-dl](https://github.com/mikf/gallery-dl) that downloads an image gallery and combines the results into a single, correctly-ordered PDF.
 
 Built for personal archival — saving multi-image posts (guides, cheatsheets, threads) you already have legitimate access to, in a format you can read offline.
