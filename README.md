@@ -1,27 +1,30 @@
 # gdl2pdf
-Rate-limited gallery-dl wrapper that downloads image galleries and combines them into a single ordered PDF.
 
-A thin wrapper around [gallery-dl](https://github.com/mikf/gallery-dl) that downloads an image gallery and combines the results into a single, correctly-ordered PDF.
+A small tool that downloads all the images from a gallery-style post (like a Facebook album, Reddit thread, or Twitter/X post) and combines them into one PDF, in the correct order.
 
-Built for personal archival — saving multi-image posts (guides, cheatsheets, threads) you already have legitimate access to, in a format you can read offline.
+It's built on top of [gallery-dl](https://github.com/mikf/gallery-dl), which handles the actual downloading. `gdl2pdf` just adds rate limiting and PDF assembly on top.
 
-## Disclaimer
+Useful for saving things like multi-image guides, cheatsheets, or threads that you already have access to, so you can read them offline later.
 
-This tool automates actions a logged-in user could already perform manually: viewing a page and saving its images one at a time. It does not bypass paywalls, authentication, or any access control — it only works on content the account it's configured with (or the public, if no account is configured) can already view.
+## What this tool does and doesn't do
 
-Automating access to a site is typically against that site's Terms of Service, regardless of rate limiting, scale, or intent. This applies to Facebook and most other platforms `gallery-dl` supports. Use of this tool is at your own discretion and risk. It is intended for occasional personal use, not bulk or commercial scraping.
+`gdl2pdf` only does what you could already do yourself: open a page and save each image one at a time. It doesn't bypass logins, paywalls, or any other access restriction. It only downloads content that's already viewable — either publicly, or by the account you've set it up with.
 
-## Requirements
+That said, most sites (including Facebook) don't allow automated downloading in their Terms of Service, even if you're only downloading content slowly and for personal use. Keep that in mind before using this tool, and use it at your own discretion. It's meant for occasional personal use, not large-scale or commercial scraping.
+
+## What you need before installing
 
 - Python 3
 - `gallery-dl`
-- `Pillow`
+- `Pillow` (used to build the PDF)
+
+Install both Python packages with:
 
 ```bash
 pip install gallery-dl Pillow --break-system-packages
 ```
 
-## Install
+## Installing gdl2pdf
 
 ```bash
 mkdir -p ~/.config/gdl2pdf
@@ -30,61 +33,63 @@ chmod +x ~/.local/bin/gdl2pdf
 mv gallery-dl.conf ~/.config/gdl2pdf/gallery-dl.conf
 ```
 
-Confirm `~/.local/bin` is on PATH:
+Then check that `~/.local/bin` is actually part of your PATH, so your shell can find the command:
 
 ```bash
 echo $PATH | tr ' ' '\n' | grep local/bin
 ```
 
-If missing (fish shell):
+If nothing shows up and you're using the fish shell, add it with:
 
 ```fish
 fish_add_path ~/.local/bin
 ```
 
-## Usage
+## How to use it
+
+Basic usage — just give it a URL:
 
 ```bash
 gdl2pdf "<url>"
 ```
 
-Works with any URL `gallery-dl` supports (Facebook, Reddit, Imgur, Twitter/X, and dozens more — see [gallery-dl's supported sites list](https://github.com/mikf/gallery-dl/blob/master/docs/supportedsites.md)).
+This works with any site that `gallery-dl` supports. That includes Facebook, Reddit, Imgur, and Twitter/X, plus dozens of others — see the [full list of supported sites](https://github.com/mikf/gallery-dl/blob/master/docs/supportedsites.md).
 
-Override auto-naming:
+If you want to control the output folder name or the PDF filename yourself:
 
 ```bash
 gdl2pdf "<url>" -d my_folder -o my_output.pdf
 ```
 
-### Authentication (private/restricted content only)
+### Downloading private or login-only content
 
-Not needed for public content. If a page requires login to view, export your session cookies to `~/.config/gdl2pdf/cookies.txt` in Netscape format — gdl2pdf picks this up automatically if present.
+You don't need to do anything extra for public posts. But if a post requires you to be logged in to view it, you'll need to give `gdl2pdf` your session cookies so it can access the page the same way your browser does.
 
-1. Use a cookie-export browser extension (e.g. "Get cookies.txt LOCALLY").
-2. Export cookies for the specific site only (avoid "export all cookies," which includes unrelated sessions).
-3. Save as `~/.config/gdl2pdf/cookies.txt`.
-4. **Delete this file when you're done.** It grants access to your account for as long as the session remains valid — treat it like a password, and never commit it to version control (see `.gitignore`).
+1. Install a cookie-export browser extension (for example, "Get cookies.txt LOCALLY").
+2. Export cookies **for that one site only** — avoid the "export all cookies" option, since that would include sessions from unrelated sites too.
+3. Save the exported file as `~/.config/gdl2pdf/cookies.txt`. `gdl2pdf` will automatically pick it up from there.
+4. **Delete this file once you're done using it.** As long as it exists and your session is valid, it gives full access to your account — treat it exactly like a password, and never upload it anywhere or commit it to version control (a `.gitignore` entry is included for this reason).
 
-### Facebook-specific URL handling
+### A note on Facebook links specifically
 
-Facebook share-links (`facebook.com/share/p/...`) and `multi_permalinks=` group URLs aren't recognized directly by gallery-dl's extractor. `gdl2pdf` automatically resolves and converts these to the required permalink format:
+Some Facebook link formats — share links (`facebook.com/share/p/...`) and group links containing `multi_permalinks=` — aren't understood directly by `gallery-dl`. `gdl2pdf` automatically converts these into the format it needs:
 
 ```
 https://www.facebook.com/groups/<group_id>/permalink/<post_id>/
 ```
 
-If automatic resolution fails, open the link in a browser and pass the resolved post URL instead.
+If this automatic conversion fails for some reason, open the link in your browser first, copy the resulting permalink URL, and pass that to `gdl2pdf` instead.
 
-## How it works
+## How it works, step by step
 
-1. Resolves platform-specific link formats (currently: Facebook share-links and multi-permalink URLs) into a format `gallery-dl` accepts.
-2. Best-effort fetches the page title for auto-naming output files.
-3. Runs `gallery-dl` with configurable rate limiting.
-4. Naturally sorts and combines downloaded images into a single PDF via Pillow.
+1. If needed, it converts the URL into a format `gallery-dl` understands (currently handles Facebook share-links and multi-permalink links).
+2. It tries to read the page title, to use as the output filename.
+3. It runs `gallery-dl` to download the images, using the rate-limiting settings from your config file.
+4. It sorts the downloaded images in the correct order and combines them into a single PDF using Pillow.
 
-## Configuration
+## Configuration file
 
-`~/.config/gdl2pdf/gallery-dl.conf`:
+Located at `~/.config/gdl2pdf/gallery-dl.conf`:
 
 ```json
 {
@@ -102,23 +107,23 @@ If automatic resolution fails, open the link in a browser and pass the resolved 
 }
 ```
 
-Adjust `sleep` values upward if a site starts rate-limiting or serving verification challenges.
+If a site starts rate-limiting you or showing "are you human" verification pages, try increasing the `sleep` values — this slows the tool down but makes it look less automated.
 
-## Limitations
+## Current limitations
 
-- No handling for interactive challenges (captchas, login checkpoints) — a run interrupted this way fails and must be restarted.
-- Title-based auto-naming depends on each site's HTML structure and may fall back to a generic name.
-- Corrupted or unreadable downloaded files are skipped during PDF assembly and reported, not treated as fatal.
+- If a site interrupts the download with a captcha or login check, the run will fail and you'll need to start it again manually — there's no automatic way to solve these.
+- Filenames are guessed from the page title, which depends on how each site structures its HTML. If that fails, a generic filename is used instead.
+- If any downloaded file turns out to be corrupted or unreadable, it's skipped and reported — it won't stop the rest of the PDF from being built.
 
 ## Troubleshooting
 
-| Symptom | Cause | Fix |
+| What you see | Likely cause | What to do |
 |---|---|---|
-| `Unsupported URL` | URL shape not recognized by gallery-dl's extractor | Use a permalink-style URL; see Facebook-specific handling above |
-| gallery-dl exits non-zero | Expired/missing cookie, rate limit, or dead link | Refresh cookies if needed; confirm the content is still accessible in-browser |
-| Empty output directory | Silent failure or fully restricted content | Confirm the configured account (or anonymous access) can view the content directly |
-| PDF page order looks wrong | Downloaded filenames don't sort as expected | Inspect the image directory; natural sort handles most numeric patterns but not all |
+| `Unsupported URL` | The URL's format isn't recognized by gallery-dl | Use a direct permalink-style URL — see the Facebook section above |
+| gallery-dl exits with an error | Cookies expired or missing, you're being rate-limited, or the link is dead | Re-export your cookies if needed, and check that the content still opens normally in your browser |
+| Output folder is empty | The download silently failed, or the content is fully restricted | Confirm the account you configured (or the public, if none) can actually view the content |
+| Pages in the PDF are in the wrong order | Downloaded filenames didn't sort the way expected | Check the image folder directly — natural sorting handles most numbering styles, but not all of them |
 
 ## License
 
-MIT — see LICENSE.
+MIT — see LICENSE file.
