@@ -1,3 +1,9 @@
+![Python](https://img.shields.io/badge/python-3.x-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macos-lightgrey)
+![Built on gallery-dl](https://img.shields.io/badge/built%20on-gallery--dl-orange)
+
+
 # gdl2pdf
 
 A small tool that downloads all the images from a gallery-style post (like a Facebook album, Reddit thread, or Twitter/X post) and combines them into one PDF, in the correct order.
