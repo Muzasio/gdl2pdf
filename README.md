@@ -86,12 +86,16 @@ https://www.facebook.com/groups/<group_id>/permalink/<post_id>/
 
 If this automatic conversion fails for some reason, open the link in your browser first, copy the resulting permalink URL, and pass that to `gdl2pdf` instead.
 
-## How it works, step by step
+## How it works
 
-1. If needed, it converts the URL into a format `gallery-dl` understands (currently handles Facebook share-links and multi-permalink links).
-2. It tries to read the page title, to use as the output filename.
-3. It runs `gallery-dl` to download the images, using the rate-limiting settings from your config file.
-4. It sorts the downloaded images in the correct order and combines them into a single PDF using Pillow.
+```mermaid
+flowchart LR
+    A["URL"] --> B["Convert link<br/>(Facebook share /<br/>multi-permalink)"]
+    B --> C["Read page title<br/>→ file name"]
+    C --> D["gallery-dl<br/>download images<br/>(rate limits from config)"]
+    D --> E["Sort images"]
+    E --> F["Pillow<br/>→ one PDF"]
+```
 
 ## Configuration file
 
